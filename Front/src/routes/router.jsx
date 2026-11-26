@@ -9,6 +9,8 @@ import NotFoundPage from "../pages/NotFoundPage";
 import ProductFormPage from "../pages/ProductFormPage";
 import OrderPage from "../pages/OrderPage";
 import CartPage from "../pages/CartPage";
+import AdminRequestsPage from "../pages/AdminRequestsPage";
+import ProfilePage from "../pages/ProfilePage";
 import adminLoader from "../loaders/adminLoader";
 import userLoader from "../loaders/userLoader";
 
@@ -32,17 +34,25 @@ export const router = createBrowserRouter([
         element: <ProductFormPage />,
       },
       {
+        path: "gestion-encargos",
+        loader: adminLoader,
+        element: <AdminRequestsPage />,
+      },
+      {
+        path: "mi-informacion",
+        loader: userLoader,
+        element: <ProfilePage />,
+      },
+      {
         path: "productos/:id",
         element: <ProductDetailPage />,
       },
       {
         path: "orden",
-        loader: userLoader,
         element: <OrderPage />
       },
       {
         path: "cart",
-        loader: userLoader,
         element: <CartPage />,
       },
       {

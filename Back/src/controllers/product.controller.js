@@ -1,9 +1,65 @@
 import Product from "../models/Product.js";
+import { createPrintfulClient } from "../services/printful.service.js";
+
+const hasValidPrintfulProductId = (value) => (
+  Number.isInteger(Number(value)) && Number(value) > 0
+);
+
+const formatOptions = (options) => {
+  if (Array.isArray(options)) {
+    return options.map((option) => typeof option === "string" ? option : option?.value ?? option?.name).filter(Boolean);
+  }
+  if (options && typeof options === "object") return Object.values(options).filter(Boolean).map(String);
+  return [];
+};
+
+const formatVariant = (variant) => ({
+  id: variant.id,
+  variantId: variant.variant_id,
+  name: variant.name,
+  price: variant.retail_price,
+  currency: variant.currency,
+  size: variant.product?.size ?? null,
+  color: variant.product?.color ?? null,
+  options: formatOptions(variant.options),
+});
+
+export const withPrintfulData = async (product, client) => {
+  const productData = product.toObject();
+
+  if (!productData.printfulSyncProductId) return productData;
+
+  const [printfulResponse, framedResponse] = await Promise.all([
+    client.getProduct(productData.printfulSyncProductId),
+    productData.categoria === "Print" && productData.printFinish === "mate" && productData.printfulFramedSyncProductId
+      ? client.getProduct(productData.printfulFramedSyncProductId)
+      : null,
+  ]);
+  const syncProduct = printfulResponse.result;
+  const variants = syncProduct.sync_variants ?? [];
+  const prices = variants
+    .map((variant) => Number.parseFloat(variant.retail_price))
+    .filter(Number.isFinite);
+
+  return {
+    ...productData,
+    precio: prices.length ? Math.min(...prices) : productData.precio,
+    printful: {
+      syncProductId: syncProduct.sync_product.id,
+      finish: productData.printFinish ?? null,
+      variants: variants.map(formatVariant),
+      framed: framedResponse ? {
+        syncProductId: framedResponse.result.sync_product.id,
+        variants: (framedResponse.result.sync_variants ?? []).map(formatVariant),
+      } : null,
+    },
+  };
+};
 
 export const getProducts = async (req, res) => {
   try {
     const { sortBy = "createdAt", order = "asc", categoria } = req.query;
-    const filter = {};
+    const filter = { printfulSyncProductId: { $ne: null } };
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 6;
     const skip = (page - 1) * limit;
@@ -18,7 +74,12 @@ export const getProducts = async (req, res) => {
       .skip(skip)
       .limit(limit);
 
-    res.json(products);
+    const printfulClient = createPrintfulClient();
+    const storefrontProducts = await Promise.all(
+      products.map((product) => withPrintfulData(product, printfulClient)),
+    );
+
+    res.json(storefrontProducts);
   } catch (error) {
     res.status(500).json({ message: "Error al obtener los productos" });
   }
@@ -33,7 +94,10 @@ export const getProductById = async (req, res) => {
     if (!product) {
       return res.status(404).json({ message: "Producto no econtrado" });
     }
-    res.json(product);
+    if (!product.printfulSyncProductId) return res.json(product);
+
+    const printfulClient = createPrintfulClient();
+    res.json(await withPrintfulData(product, printfulClient));
   } catch (error) {
     res.status(500).json({ message: "Error al obtener el producto" });
   }
@@ -45,8 +109,6 @@ export const createProduct = async (req, res) => {
       nombre,
       descripcion,
       categoria,
-      precio,
-      stock,
       imagen,
       imagenDetalle,
     } = req.body;
@@ -74,14 +136,18 @@ export const createProduct = async (req, res) => {
       !nombre ||
       !descripcion ||
       !categoria ||
-      !precio ||
-      !stock ||
       !imagen ||
       !imagenDetalle
     ) {
       return res
         .status(422)
         .json({ message: "Todos los campos son obligatorios" });
+    }
+
+    if (!hasValidPrintfulProductId(req.body.printfulSyncProductId)) {
+      return res.status(422).json({
+        message: "El ID de producto de Printful es obligatorio y debe ser un número entero positivo.",
+      });
     }
 
     const product = await Product.create(req.body);
@@ -108,8 +174,6 @@ export const updateProduct = async (req, res) => {
       nombre,
       descripcion,
       categoria,
-      precio,
-      stock,
       imagen,
       imagenDetalle,
     } = req.body;
@@ -137,14 +201,18 @@ export const updateProduct = async (req, res) => {
       !nombre ||
       !descripcion ||
       !categoria ||
-      !precio ||
-      !stock ||
       !imagen ||
       !imagenDetalle
     ) {
       return res
         .status(422)
         .json({ message: "Todos los campos son obligatorios" });
+    }
+
+    if (!hasValidPrintfulProductId(req.body.printfulSyncProductId)) {
+      return res.status(422).json({
+        message: "El ID de producto de Printful es obligatorio y debe ser un número entero positivo.",
+      });
     }
 
     if (typeof req.body.descripcion != "string") {

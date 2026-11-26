@@ -1,7 +1,7 @@
 import {Link} from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
-import { ShoppingCartIcon } from "@heroicons/react/24/outline";
+import { ClipboardDocumentListIcon } from "@heroicons/react/24/outline";
 import { getCart } from "../services/cartService";
 import { useAuth } from "../hooks/useAuth";
 
@@ -21,11 +21,6 @@ function Navbar () {
 
 
 const loadCartCount = async()=>{
-
-    if(!user){
-        setCartCount(0);
-        return;
-    }
 
     try {
 
@@ -86,24 +81,28 @@ return (
 
         <div ref={menuRef} className={`menu ${openMenu ? "menu-open" : ""}`}>
 
-            <Link className="button" to="/" onClick={closeMenu}>Home</Link>
+            <Link className="button" to="/" onClick={closeMenu}>Catálogo</Link>
 
                 {user && user.admin && <Link className="button-crear" to="/new" onClick={closeMenu}> Crear producto </Link>}
+                {user && user.admin && <Link className="button-crear" to="/gestion-encargos" onClick={closeMenu}> Gestión de encargos </Link>}
                 {!user && <Link className="button" to="/auth/register" onClick={closeMenu}> Crea tu usuario </Link> }
 
         </div>
 
 
-        {user && <div className="login">
+        <div className="login">
+        {user ? <>
                    
-                    <div className={user?.admin ? "user-name-admin" : "user-name"}>{user.name}</div>
-                     <div className="cart-button" onClick={()=>navigate("/cart")}> <ShoppingCartIcon className="cart-icon"/> {cartCount > 0 && ( <span className="cart-count"> {cartCount} </span>)}</div>
+                    <Link className={user?.admin ? "user-name-admin" : "user-name"} to="/mi-informacion" title="Modificar mis datos">{user.name}</Link>
+                     <button aria-label="Ver tus encargos" className="cart-button" onClick={()=>navigate("/cart")} title="Tus encargos" type="button"> <ClipboardDocumentListIcon className="cart-icon"/> {cartCount > 0 && ( <span className="cart-count"> {cartCount} </span>)}</button>
 
                     <button className="button logout" onClick={handleLogout}>Logout</button>
 
-        </div>}
-
-            {!user && <div className="login"><Link className="button" to="/auth/login">Login</Link></div>}
+        </> : <>
+          <button aria-label="Ver tus encargos" className="cart-button" onClick={()=>navigate("/cart")} title="Tus encargos" type="button"><ClipboardDocumentListIcon className="cart-icon"/>{cartCount > 0 && <span className="cart-count">{cartCount}</span>}</button>
+          <Link className="button" to="/auth/login">Login</Link>
+        </>}
+        </div>
 
         </nav>
     );

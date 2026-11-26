@@ -17,7 +17,7 @@ describe("Navbar", () => {
 
         expect(screen.getByText("Login")).toBeInTheDocument();
         expect(screen.getByText("Crea tu usuario")).toBeInTheDocument();
-        expect(screen.getByText("Home")).toBeInTheDocument();
+        expect(screen.getByText("Catálogo")).toBeInTheDocument();
     });
 
     test("Espero que muestre logout", () => {
@@ -36,7 +36,7 @@ describe("Navbar", () => {
 
         expect(screen.getByText("Logout")).toBeInTheDocument();
         expect(screen.getByText("Usuario nombre")).toBeInTheDocument();
-        expect(screen.getByText("Home")).toBeInTheDocument();
+        expect(screen.getByText("Catálogo")).toBeInTheDocument();
         expect(screen.queryByText("Crear producto")).not.toBeInTheDocument();
     })
 
@@ -57,7 +57,7 @@ describe("Navbar", () => {
 
         expect(screen.getByText("Logout")).toBeInTheDocument();
         expect(screen.getByText("Usuario nombre")).toBeInTheDocument();
-        expect(screen.getByText("Home")).toBeInTheDocument();
+        expect(screen.getByText("Catálogo")).toBeInTheDocument();
         expect(screen.getByText("Crear producto")).toBeInTheDocument();
     })
 })

@@ -29,6 +29,32 @@ const cartItemSchema = new mongoose.Schema({
             return this.categoria === "Camiseta";
 
         }
+    },
+
+    printfulVariantId: {
+        type: Number,
+        default: null,
+    },
+
+    printfulProductId: {
+        type: Number,
+        default: null,
+    },
+
+    printfulVariantName: {
+        type: String,
+        default: null,
+    },
+
+    printfulOptions: {
+        type: [String],
+        default: [],
+    },
+
+    precioUnitario: {
+        type: Number,
+        default: null,
+        min: 0,
     }
 
 });

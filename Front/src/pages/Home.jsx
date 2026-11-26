@@ -5,9 +5,11 @@ import { getProducts } from "../services/productService";
 import FeaturedProducts from "../components/FeaturedProducts";
 import ProductList from "../components/ProductList";
 import ProductFilters from "../components/ProductFilters";
+import { useAuth } from "../hooks/useAuth";
 
 
 function Home() {
+  const { user } = useAuth();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -25,6 +27,7 @@ function Home() {
 useEffect(() => {
   const loadAllProducts = async () => {
     try {
+      setError("");
       const data = await getProducts(1, 9999, "createdAt", "desc", "Todas las categorías");
 
       setAllProducts(data);
@@ -36,16 +39,19 @@ useEffect(() => {
 
   loadAllProducts();
 
-}, []);
+}, [user]);
 
 
 useEffect(() => {
 
+  setProducts([]);
+  setLoading(true);
+  setError("");
   setPage(1);
   setHasMore(true);
   setQueryKey(prev => prev + 1);
 
-}, [sortBy, categoriaSeleccionada]);
+}, [sortBy, categoriaSeleccionada, user]);
 
 
 useEffect(() => {
@@ -155,7 +161,7 @@ useEffect(() => {
       <section className="producto-destacado">
         <div className="container">
           <h2>Producto destacado:</h2>
-          <FeaturedProducts/>
+          <FeaturedProducts refreshKey={user?._id || "guest"}/>
         </div>
       </section>
 

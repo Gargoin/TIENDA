@@ -1,6 +1,47 @@
 import Cart from "../models/Cart.js";
 import Product from "../models/Product.js";
+import { createPrintfulClient } from "../services/printful.service.js";
+import { withPrintfulData } from "./product.controller.js";
 
+const isPrintfulProduct = (product) => Boolean(product.printfulSyncProductId);
+
+const getPrintfulSelection = async (product, printfulVariantId) => {
+  if (!Number.isInteger(Number(printfulVariantId)) || Number(printfulVariantId) < 1) {
+    throw new Error("Selecciona una variante válida de Printful.");
+  }
+
+  const printfulProduct = await withPrintfulData(product, createPrintfulClient());
+  const collections = [
+    { productId: printfulProduct.printful.syncProductId, variants: printfulProduct.printful.variants },
+    ...(printfulProduct.printful.framed ? [{
+      productId: printfulProduct.printful.framed.syncProductId,
+      variants: printfulProduct.printful.framed.variants,
+    }] : []),
+  ];
+  const match = collections
+    .map((collection) => ({ ...collection, variant: collection.variants.find((variant) => variant.id === Number(printfulVariantId)) }))
+    .find((collection) => collection.variant);
+
+  if (!match) throw new Error("La variante de Printful no pertenece a este producto.");
+
+  const price = Number.parseFloat(match.variant.price);
+  if (!Number.isFinite(price)) throw new Error("Printful no ha devuelto un precio válido para la variante.");
+
+  const printfulTalla = product.categoria === "Camiseta"
+    ? String(match.variant.size || match.variant.name?.split(" / ").at(-1) || "")
+    : "";
+
+  return {
+    ...(printfulTalla ? { talla: printfulTalla } : {}),
+    printfulVariantId: match.variant.id,
+    printfulProductId: match.productId,
+    printfulVariantName: match.variant.name,
+    printfulOptions: [match.variant.size, match.variant.color, ...(match.variant.options || [])]
+      .filter(Boolean)
+      .map(String),
+    precioUnitario: price,
+  };
+};
 
 
 export const getCart = async (req, res) => {
@@ -29,7 +70,7 @@ export const addToCart = async (req, res) => {
   const userId = req.user.userId;
 
   try {
-    const { producto, cantidad, talla } = req.body;
+    const { producto, cantidad, talla, printfulVariantId } = req.body;
     
     const product = await Product.findById(producto);
 
@@ -39,16 +80,21 @@ export const addToCart = async (req, res) => {
       });
     }
 
-    const categoria = product.categoria?.toLowerCase().trim();
-   
-    if (product.stock < cantidad) {
+    const cantidadNormalizada = Math.max(1, Number(cantidad) || 1);
+    const printfulSelection = isPrintfulProduct(product)
+      ? await getPrintfulSelection(product, printfulVariantId)
+      : null;
+
+    if (!isPrintfulProduct(product) && product.stock < cantidadNormalizada) {
       return res.status(400).json({
         message: "No hay stock suficiente",
       });
     }
 
-    product.stock -= cantidad;
-    await product.save();
+    if (!isPrintfulProduct(product)) {
+      product.stock -= cantidadNormalizada;
+      await product.save();
+    }
 
     let cart = await Cart.findOne({usuario: userId,});
 
@@ -64,16 +110,18 @@ export const addToCart = async (req, res) => {
     const itemExistente = cart.items.find(
       (item) =>
         item.producto.toString() === producto &&
-        item.talla === talla
+        item.talla === talla &&
+        item.printfulVariantId === printfulSelection?.printfulVariantId
     );
 
     if (itemExistente) {
-      itemExistente.cantidad += cantidad;
+      itemExistente.cantidad += cantidadNormalizada;
     } else {
       cart.items.push({
         producto,
-        cantidad: Math.max(1, Number(cantidad) || 1),
+        cantidad: cantidadNormalizada,
         talla,
+        ...printfulSelection,
       });
     }
 
@@ -96,7 +144,7 @@ export const updateCartItem = async (req, res) => {
 
   try {
     const { itemId } = req.params;
-    const { cantidad, talla } = req.body;
+    const { cantidad, talla, printfulVariantId } = req.body;
 
     const cart = await Cart.findOne({
       usuario: userId,
@@ -124,7 +172,7 @@ export const updateCartItem = async (req, res) => {
       });
     }
 
-    if (cantidad !== undefined) {
+    if (cantidad !== undefined && !isPrintfulProduct(product)) {
       const diferencia = cantidad - item.cantidad;
 
       if (diferencia > 0) {
@@ -144,8 +192,14 @@ export const updateCartItem = async (req, res) => {
       await product.save();
     }
 
+    if (cantidad !== undefined) item.cantidad = cantidad;
+
     if (talla !== undefined) {
       item.talla = talla;
+    }
+
+    if (isPrintfulProduct(product) && printfulVariantId !== undefined) {
+      Object.assign(item, await getPrintfulSelection(product, printfulVariantId));
     }
 
     await cart.save();
@@ -187,7 +241,7 @@ export const deleteCartItem = async (req, res) => {
 
     const product = await Product.findById(item.producto);
 
-    if (product) {
+    if (product && !isPrintfulProduct(product)) {
       product.stock += item.cantidad;
       await product.save();
     }
@@ -222,7 +276,7 @@ export const clearCart = async (req, res) => {
     for (const item of cart.items) {
       const product = await Product.findById(item.producto);
 
-      if (product) {
+      if (product && !isPrintfulProduct(product)) {
         product.stock += item.cantidad;
         await product.save();
       }

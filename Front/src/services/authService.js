@@ -34,3 +34,13 @@ export const login = async (userData) => {
     return handleResponse(response);
 
 };
+
+export const updateContactDetails = async (contactData) => {
+    const token = localStorage.getItem("token");
+    const response = await fetch(`${API_URL}/contact`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(contactData),
+    });
+    return handleResponse(response);
+};

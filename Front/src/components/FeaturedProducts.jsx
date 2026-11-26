@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getProducts } from "../services/productService";
 import FeaturedProduct from "./FeaturedProduct";
 
-function FeaturedProducts() {
+function FeaturedProducts({ refreshKey }) {
 
     const [productoAleatorio, setProductoAleatorio] = useState(null);
 
@@ -10,6 +10,7 @@ function FeaturedProducts() {
 
         const loadProducts = async () => {
             try {
+                setProductoAleatorio(null);
                 const data = await getProducts(
                     1,
                     20,
@@ -26,14 +27,14 @@ function FeaturedProducts() {
                     setProductoAleatorio(data[randomIndex]);
                 }
 
-            } catch(error) {
-                setError(true);
+            } catch {
+                setProductoAleatorio(null);
             }
         };
 
         loadProducts();
 
-    }, []);
+    }, [refreshKey]);
 
 
     if (!productoAleatorio) return null;

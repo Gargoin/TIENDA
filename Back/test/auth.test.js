@@ -16,6 +16,14 @@ describe ("Auth User", function () {
             name: "User",
             email: "test@test.com",
             password: "abc.123-",
+            direccionEnvio: {
+                tipoVia: "Calle",
+                nombreVia: "Ejemplo",
+                numero: "1",
+                ciudad: "Madrid",
+                provincia: "Madrid",
+                pais: "España",
+            },
         };
 
         const response = await request(app).post("/api/auth/register").send(user);
@@ -32,6 +40,14 @@ describe ("Auth User", function () {
             name: "User",
             email: "test@test.com",
             password: "abc.123-",
+            direccionEnvio: {
+                tipoVia: "Calle",
+                nombreVia: "Ejemplo",
+                numero: "1",
+                ciudad: "Madrid",
+                provincia: "Madrid",
+                pais: "España",
+            },
         };
 
         const response = await request(app).post("/api/auth/register").send(user);

@@ -32,8 +32,8 @@ export const createPrintfulClient = ({
 
   if (storeId) headers["X-PF-Store-Id"] = storeId;
 
-  const request = async (path) => {
-    const response = await fetchImpl(`${PRINTFUL_API_URL}${path}`, { headers });
+  const request = async (path, options = {}) => {
+    const response = await fetchImpl(`${PRINTFUL_API_URL}${path}`, { headers, ...options });
     const payload = await response.json();
 
     if (!response.ok) {
@@ -49,5 +49,10 @@ export const createPrintfulClient = ({
       return request(`/store/products?${params.toString()}`);
     },
     getProduct: (productId) => request(`/store/products/${productId}`),
+    getShippingRates: ({ recipient, items, currency = "EUR" }) => request("/shipping/rates", {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ recipient, items, currency }),
+    }),
   };
 };

@@ -15,24 +15,41 @@ const getToken = (user) => {
     return jwt.sign({userId: user._id}, process.env.JWT_SECRET, {expiresIn: "7d"});
 };
 
+const getUserPayload = (user) => ({
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+    admin: user.admin,
+    direccionEnvio: user.direccionEnvio,
+});
+
+const hasValidShippingAddress = (direccionEnvio) => {
+    const camposDireccion = ["tipoVia", "nombreVia", "numero", "ciudad", "provincia", "pais"];
+    return direccionEnvio && !camposDireccion.some((campo) => !String(direccionEnvio[campo] || "").trim());
+};
+
 export const register = async (req, res) => {
 
     try {
 
-        const {name, email} = req.body;
+        const {name, email, direccionEnvio} = req.body;
 
         const password = String(req.body.password);
 
-        if (!name || ! email || !password) {
+        if (!name || !email || !password || !direccionEnvio) {
             return res.status(422).json({message:"Todos los campos son obligatorios"});
         };
 
+        if (!hasValidShippingAddress(direccionEnvio)) {
+            return res.status(422).json({message: "Todos los datos de envío son obligatorios"});
+        }
+
         if (!isEmailValid(email)) {
-             res.status(422).json({message: "El formato de correo no es válido."});
+             return res.status(422).json({message: "El formato de correo no es válido."});
         };
 
         if (!isPasswordValid(password)) {
-             res.status(422).json({message: "La contraseña debe tener al menos 6 caracteres"});
+             return res.status(422).json({message: "La contraseña debe tener al menos 6 caracteres"});
         };
 
         const userExists = await User.findOne({email});
@@ -47,14 +64,13 @@ export const register = async (req, res) => {
             name,
             email,
             password: hashedPassword,
+            direccionEnvio,
         });
 
         res.status(201).json({
             message: "Usuario registrado correctamente", 
             user: {
-                _id: user._id,
-                name: user.name,
-                email: user.email,
+                ...getUserPayload(user),
             }
         });
 
@@ -102,12 +118,7 @@ export const login = async (req, res) => {
         res.status(200).json({
             message: "Login correcto",
             token, 
-            user: {
-                _id: user._id,
-                name: user.name,
-                email: user.email,
-                admin: user.admin
-            },
+            user: getUserPayload(user),
         });
 
     } catch (error) {
@@ -116,4 +127,21 @@ export const login = async (req, res) => {
 
     }
 
+};
+
+export const updateContactDetails = async (req, res) => {
+    try {
+        const { name, email, direccionEnvio } = req.body;
+        if (!name?.trim() || !email?.trim() || !isEmailValid(email) || !hasValidShippingAddress(direccionEnvio)) {
+            return res.status(422).json({ message: "Completa correctamente los datos de contacto y envío." });
+        }
+        const normalizedEmail = email.trim().toLowerCase();
+        const emailInUse = await User.exists({ email: normalizedEmail, _id: { $ne: req.user.userId } });
+        if (emailInUse) return res.status(409).json({ message: "El correo ya está registrado." });
+        const user = await User.findByIdAndUpdate(req.user.userId, { name: name.trim(), email: normalizedEmail, direccionEnvio }, { new: true, runValidators: true });
+        if (!user) return res.status(404).json({ message: "Usuario no encontrado" });
+        res.json({ user: getUserPayload(user) });
+    } catch (error) {
+        res.status(500).json({ message: "No se pudieron actualizar los datos de contacto." });
+    }
 };

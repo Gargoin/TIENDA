@@ -24,12 +24,10 @@ const productSchema = new mongoose.Schema({
 
     precio: {
         type: Number,
-        required: [true, "El precio es obligatorio."]
     },
 
     stock: {
         type: Number,
-        required: [true, "El stock es obligatorio."],
     },
 
     imagen: {
@@ -42,6 +40,24 @@ const productSchema = new mongoose.Schema({
         type: String,
         required: [true, "La imagen del detalle es obligatoria."],
         trim: true
+    },
+
+    printfulSyncProductId: {
+        type: Number,
+        default: null,
+        min: [1, "El ID de producto de Printful debe ser positivo."],
+    },
+
+    printFinish: {
+        type: String,
+        enum: ["mate", "brillo", null],
+        default: null,
+    },
+
+    printfulFramedSyncProductId: {
+        type: Number,
+        default: null,
+        min: [1, "El ID de producto enmarcado de Printful debe ser positivo."],
     }
 
 },

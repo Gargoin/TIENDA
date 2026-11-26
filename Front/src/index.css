@@ -1,6 +1,7 @@
 :root {
     --bg:#282d2f;
     --text:#faf8e7;
+    --text-muted:#c9c7ba;
     --primary:#AA4023;
     --secondary:#FFAA00;
     --success:#3d9b3b;
@@ -141,6 +142,50 @@ main h2 {
     transform:none;
 }
 
+.button-success:disabled {
+    opacity:.55;
+    cursor:not-allowed;
+}
+
+.admin-requests {
+    padding-top:2rem;
+}
+
+.admin-request-list {
+    display:grid;
+    gap:1.5rem;
+    margin:2rem 0;
+}
+
+.admin-request {
+    border:2px solid var(--primary);
+    padding:1.25rem;
+}
+
+.admin-request h2 {
+    font-size:1.25rem;
+}
+
+.admin-request-heading,
+.admin-request-total {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+}
+
+.admin-request-total {
+    border-top:1px solid var(--text-muted);
+    margin-top:1rem;
+    padding-top:1rem;
+}
+
+.request-status {
+    color:var(--secondary);
+    font-weight:bold;
+}
+
 .button-crear {
     border-color:var(--secondary);
 }
@@ -226,6 +271,254 @@ main h2 {
     font-size:1.2rem;
     color:var(--success);
     margin-left:1rem;
+}
+
+/* CARRITO: resumen y edición en línea */
+.carrito {
+    padding:2rem 0 4rem;
+}
+
+.carrito-heading {
+    display:block;
+}
+
+.carrito-heading h1 {
+    margin:0;
+}
+
+.carrito-alerta {
+    margin-top:1rem;
+}
+
+.carrito-lista {
+    display:flex;
+    flex-direction:column;
+    gap:1.25rem;
+    margin-top:2.6rem;
+}
+
+.carrito-item {
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:1.5rem;
+    margin:0;
+    padding:1rem;
+    height:114px;
+    min-height:114px;
+    border:3px dashed var(--primary);
+}
+
+.carrito-item-editando {
+    height:114px;
+}
+
+.carrito-item.Print {
+    border-color:#32e6e2;
+}
+
+.carrito-item.Camiseta {
+    border-color:#ff78d2;
+}
+
+.carrito-info {
+    display:flex;
+    flex:1;
+    min-width:0;
+    align-items:center;
+    gap:1.125rem;
+    justify-content:flex-start;
+}
+
+.carrito-imagen {
+    width:145px;
+    height:76px;
+    flex:0 0 145px;
+    object-fit:cover;
+    background:#d9d9d9;
+}
+
+.carrito-copy {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:.35rem;
+    min-width:0;
+    width:100%;
+    height:44px;
+}
+
+.carrito-copy p,
+.carrito-copy h3,
+.carrito-precio {
+    margin:0;
+}
+
+.carrito-copy h3 {
+    font-size:1rem;
+    line-height:1.2;
+}
+
+.carrito-meta {
+    display:flex;
+    align-items:center;
+    gap:1.5rem;
+    flex-wrap:wrap;
+    color:var(--text-muted);
+    width:100%;
+    height:19px;
+    min-height:19px;
+}
+
+.carrito-meta .categoria {
+    font-weight:bold;
+}
+
+.carrito-meta > p {
+    display:flex;
+    align-items:center;
+    gap:.25rem;
+    height:19px;
+    line-height:19px;
+}
+
+.carrito-meta > p:not(.categoria) {
+    font-weight:150;
+    color:var(--text-muted);
+}
+
+.carrito-meta > p:not(.categoria) strong {
+    color:var(--text);
+    font-weight:400;
+}
+
+.carrito-precio {
+    color:var(--text);
+    font-size:1rem;
+    font-weight:normal;
+    white-space:nowrap;
+}
+
+.carrito-control {
+    width:auto;
+    min-width:58px;
+    height:22px;
+    margin-left:.25rem;
+    padding:0 .25rem;
+    border:2px solid var(--primary);
+    border-radius:0;
+    background:var(--bg);
+    color:var(--text);
+    font:inherit;
+    vertical-align:middle;
+}
+
+.carrito-control:not(select) {
+    line-height:normal;
+}
+
+select.carrito-control {
+    line-height:normal;
+    padding:0 1.15rem 0 .25rem;
+}
+
+.carrito-cantidad {
+    width:48px;
+}
+
+.carrito-edicion {
+    display:flex;
+    align-items:flex-end;
+    gap:1.5rem;
+    flex-wrap:nowrap;
+    width:auto;
+    margin:0;
+    padding:0;
+    border:0;
+}
+
+.carrito-edicion .form-group-selectores {
+    width:auto;
+    min-width:92px;
+    gap:.25rem;
+}
+
+.carrito-edicion .search-input {
+    width:100%;
+    min-width:92px;
+    padding:.25rem .4rem;
+}
+
+.carrito-acciones {
+    flex:0 0 auto;
+    margin:0;
+    gap:1rem;
+}
+
+.carrito-acciones .button {
+    margin-top:0;
+    width:94.8px;
+    height:38.6px;
+    padding:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.carrito-acciones .button.logout {
+    width:59.8px;
+}
+
+.carrito > .container > .solo {
+    margin-top:2.5rem;
+}
+
+.carrito-total {
+    margin-top:4.5rem;
+}
+
+.button-success {
+    display:inline-block;
+    margin-top:1rem;
+    padding:.3rem .9rem;
+    border:solid var(--border) var(--success);
+    border-radius:0;
+    background-color:var(--success);
+    color:var(--text);
+    cursor:pointer;
+    font-size:1rem;
+    font-weight:bold;
+    text-align:center;
+    transition:border-radius .3s ease, filter .4s ease;
+}
+
+.button-success:hover {
+    border-radius:var(--radius);
+}
+
+.button-success:active {
+    filter:blur(6px);
+}
+
+@media (max-width:767px) {
+    .carrito-item,
+    .carrito-info {
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .carrito-imagen {
+        width:100%;
+        height:220px;
+    }
+
+    .carrito-precio {
+        margin-left:0;
+    }
+
+    .carrito-acciones {
+        margin-top:0;
+    }
 }
 .orden {
     margin-bottom: 3rem;
@@ -398,6 +691,10 @@ main h2 {
     display:flex;
     align-items:center;
     margin: 0 1rem;
+    padding:0;
+    border:0;
+    background:transparent;
+    color:inherit;
 }
 
 .cart-icon {
@@ -565,6 +862,12 @@ main h2 {
     padding-left:0;
 }
 
+.shipping-note {
+    margin-top:-0.7rem;
+    font-size:.8rem;
+    color:var(--text-muted);
+}
+
 .mensaje-no-econtrado {
     display:flex;
     flex-direction:column;
@@ -676,6 +979,26 @@ main h2 {
     gap:.5rem;
 }
 
+.register-form-row,
+.shipping-address-fields {
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:1.3rem;
+}
+
+.shipping-address-fields h2 {
+    margin-top:1rem;
+}
+
+.shipping-address-fields {
+    align-items:center;
+}
+
+.shipping-address-fields .register-form-row {
+    align-self:center;
+}
+
 .form-group-selectores {
     width:20%;
     display:flex;
@@ -691,6 +1014,14 @@ main h2 {
     display:flex;
     flex-direction:column;
     gap:.5rem;
+}
+
+.product-catalog-notes {
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:.25rem;
+    margin-top:-.5rem;
 }
 
 
@@ -724,6 +1055,65 @@ main h2 {
 
 .search-input::placeholder {
     color:#faf8e77d;
+}
+
+.image-dropzone {
+    flex:1;
+    min-height:120px;
+    padding:1.2rem;
+    border:var(--border) dashed var(--primary);
+    border-radius:0;
+    background:transparent;
+    color:var(--text);
+    cursor:pointer;
+    transition:border-radius .3s ease, border-color .3s ease;
+    display:flex;
+    flex-direction:column;
+    gap:.5rem;
+    align-items:center;
+    justify-content:center;
+}
+
+.image-dropzone:hover:not(:disabled) {
+    border-color:var(--primary);
+    border-radius:var(--radius);
+}
+
+.image-upload-content {
+    display:flex;
+    gap:1rem;
+    align-items:stretch;
+}
+
+.image-upload-content .imagen-preview {
+    width:30%;
+}
+
+.image-upload-content .imagen-preview img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.image-dropzone small,
+.upload-error {
+    color:var(--text-muted);
+}
+
+.upload-error {
+    margin:0;
+}
+
+.visually-hidden {
+    position:absolute;
+    width:1px;
+    height:1px;
+    padding:0;
+    margin:-1px;
+    overflow:hidden;
+    clip:rect(0, 0, 0, 0);
+    white-space:nowrap;
+    border:0;
 }
 
 .search-label {
@@ -854,6 +1244,24 @@ main h2 {
         margin-bottom:3rem;
     }
 
+    .carrito-item-editando {
+        align-items:flex-start;
+    }
+
+    .carrito-info {
+        flex:1;
+    }
+
+    .carrito-acciones {
+        margin:0;
+    }
+
+    .carrito-edicion {
+        align-self:stretch;
+        width:auto;
+        margin:0 1rem;
+    }
+
     .carrito-info {
         flex-wrap:nowrap;
     }
@@ -909,6 +1317,20 @@ main h2 {
 
     .form-group-login {
         width:40%;
+    }
+
+    .register-form-row,
+    .shipping-address-fields {
+        width:70%;
+    }
+
+    .register-form-row {
+        flex-direction:row;
+    }
+
+    .register-form-row .form-group-login {
+        width:100%;
+        flex:1;
     }
 
     .form-group,
@@ -982,6 +1404,14 @@ main h2 {
         flex-direction:row;
         justify-content:space-between;
     }
+
+    .product-catalog-fields > div {
+        flex:1;
+    }
+
+    .product-catalog-notes {
+        width:70%;
+    }
 }
 
 
@@ -993,4 +1423,225 @@ main h2 {
     .lista-productos {
         grid-template-columns:1fr 1fr 1fr;
     }
+
+    .carrito-item {
+        align-items:center;
+        margin-bottom:0;
+    }
+
+    .carrito-item-editando {
+        align-items:flex-start;
+    }
+
+    .carrito-acciones {
+        margin:0;
+    }
+}
+
+/* El resumen del carrito mantiene la misma composición centrada en escritorio. */
+.carrito .carrito-total {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1.5rem;
+    text-align:center;
+}
+
+.carrito .carrito-total h4 {
+    margin:0;
+}
+
+.carrito .carrito-total .botonera {
+    justify-content:center;
+}
+
+/* Al editar se reemplazan los detalles in situ: no hay panel ni borde propio. */
+.carrito .carrito-edicion {
+    align-self:auto;
+    width:auto;
+    margin:0;
+    padding:0;
+    border:0;
+}
+
+/* La edición sustituye valores, pero no cambia la composición de la fila. */
+.carrito-item.carrito-item-editando {
+    align-items:center;
+}
+
+.carrito-item-editando .carrito-meta {
+    align-items:center;
+}
+
+@media (max-width:767px) {
+    .carrito-edicion {
+        width:100%;
+        flex-wrap:wrap;
+    }
+}
+
+/* Misma interacción que los campos de la ficha, con borde rojo más fino. */
+.carrito .carrito-control,
+.quantity-control {
+    box-sizing:border-box;
+    height:24px;
+    min-width:58px;
+    padding:0 .4rem;
+    border:2px solid var(--primary);
+    border-radius:0;
+    outline:none;
+    background-color:var(--bg);
+    color:var(--text);
+    color-scheme:dark;
+    font:inherit;
+    line-height:20px;
+    vertical-align:middle;
+    cursor:pointer;
+    transition:border-radius .3s ease;
+}
+
+.carrito .carrito-control::-webkit-inner-spin-button,
+.carrito .carrito-control::-webkit-outer-spin-button,
+.quantity-control::-webkit-inner-spin-button,
+.quantity-control::-webkit-outer-spin-button {
+    margin:0;
+}
+
+select.carrito-control {
+    appearance:none;
+    -webkit-appearance:none;
+    padding-right:1.35rem;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='m1 1 4 4 4-4' fill='none' stroke='%23faf8e7' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right .35rem center;
+}
+
+.carrito .carrito-control:hover,
+.carrito .carrito-control:focus,
+.quantity-control:hover,
+.quantity-control:focus {
+    border-radius:var(--radius);
+    background-color:var(--bg);
+    color:var(--text);
+    box-shadow:0 0 0 1px var(--primary);
+}
+
+.detalle-producto .quantity-control {
+    border-width:var(--border);
+    min-width:70px;
+    height:42px;
+    padding:.5rem .8rem;
+    line-height:normal;
+}
+
+.carrito .carrito-control option {
+    background-color:var(--bg);
+    color:var(--text);
+}
+
+.carrito .carrito-cantidad {
+    width:auto;
+    min-width:0;
+}
+
+.carrito-select {
+    display:inline-block;
+    position:relative;
+    vertical-align:middle;
+}
+
+.carrito-select-trigger {
+    padding-right:1.35rem !important;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='m1 1 4 4 4-4' fill='none' stroke='%23faf8e7' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right .35rem center;
+    text-align:left;
+}
+
+.carrito-select-options {
+    position:absolute;
+    z-index:10;
+    top:calc(100% + 4px);
+    left:0;
+    min-width:100%;
+    overflow:hidden;
+    border:2px solid var(--primary);
+    border-radius:0;
+    background-color:var(--bg);
+}
+
+.carrito-select-options button {
+    display:block;
+    width:100%;
+    padding:.25rem .4rem;
+    border:0;
+    background-color:var(--bg);
+    color:var(--text);
+    font:inherit;
+    text-align:left;
+    cursor:pointer;
+}
+
+.carrito-select-options button:hover {
+    color:var(--secondary);
+}
+
+.carrito-select-options button[aria-selected="true"],
+.carrito-select-options button[aria-selected="true"]:hover {
+    color:var(--primary);
+}
+
+/* Desplegable reutilizable: reemplaza el menú nativo blanco del sistema. */
+.styled-select {
+    position:relative;
+    display:inline-block;
+}
+
+.styled-select-trigger {
+    width:100%;
+    padding-right:2.2rem;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='m1 1 4 4 4-4' fill='none' stroke='%23faf8e7' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right .8rem center;
+    text-align:left;
+}
+
+.styled-select-options {
+    position:absolute;
+    z-index:20;
+    top:calc(100% + 4px);
+    left:0;
+    width:100%;
+    overflow:hidden;
+    border:solid var(--border) var(--primary);
+    border-radius:0;
+    background-color:var(--bg);
+}
+
+.styled-select-options button {
+    display:block;
+    width:100%;
+    padding:.5rem .8rem;
+    border:0;
+    background-color:var(--bg);
+    color:var(--text);
+    font:inherit;
+    text-align:left;
+    cursor:pointer;
+}
+
+.styled-select-options button:hover {
+    color:var(--secondary);
+}
+
+.styled-select-options button[aria-selected="true"],
+.styled-select-options button[aria-selected="true"]:hover {
+    color:var(--primary);
+}
+
+.form-group .styled-select,
+.form-group-3 .styled-select,
+.form-group-selectores .styled-select {
+    width:100%;
 }

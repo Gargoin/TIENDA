@@ -3,6 +3,24 @@ import { getProductById, deleteProduct,} from "../services/productService";
 import { getCart, updateCartItem, createCartItem,} from "../services/cartService";
 import { useState, useEffect } from "react";
 import { useAuth } from "../hooks/useAuth";
+import StyledSelect from "../components/StyledSelect";
+
+const normalizeOption = (value) => String(value || "").toLowerCase().replace(/\s/g, "").replace(/x/g, "×");
+
+const optionValues = (variant) => (variant?.options || []).map((option) => (
+  typeof option === "string" ? option : option?.value || option?.name || ""
+));
+
+const getVariantSize = (variant) => {
+  if (variant?.size) return String(variant.size);
+  const values = [variant?.name, ...optionValues(variant)].filter(Boolean);
+  return values.map((value) => String(value).match(/(?:A[0-9]|\d+(?:[.,]\d+)?\s*[×x]\s*\d+(?:[.,]\d+)?)(?:\s*(?:cm|in|″))?/i)?.[0]).find(Boolean) || "";
+};
+
+const getFrameColor = (variant) => {
+  if (variant?.color) return String(variant.color);
+  return optionValues(variant).find((value) => normalizeOption(value) !== normalizeOption(getVariantSize(variant))) || "Marco estándar";
+};
 
 function ProductDetailPage() {
   const { user } = useAuth();
@@ -21,6 +39,10 @@ function ProductDetailPage() {
 
   const [quantity, setQuantity] = useState("1");
   const [size, setSize] = useState("");
+  const [printfulVariantId, setPrintfulVariantId] = useState("");
+  const [printSize, setPrintSize] = useState("");
+  const [framed, setFramed] = useState(false);
+  const [frameColor, setFrameColor] = useState("");
   const [cartItemId, setCartItemId] = useState(null);
 
  
@@ -30,6 +52,8 @@ function ProductDetailPage() {
         setLoading(true);
         const data = await getProductById(id);
         setProduct(data);
+        setPrintfulVariantId(data.printful?.variants?.[0]?.id?.toString() || "");
+        setPrintSize(getVariantSize(data.printful?.variants?.[0]) || "");
       } catch (err) {
         setError(err.message);
       } finally {
@@ -57,6 +81,7 @@ function ProductDetailPage() {
         setCartItemId(item._id);
         setQuantity(String(item.cantidad));
         setSize(item.talla || "");
+        if (item.printfulVariantId) setPrintfulVariantId(String(item.printfulVariantId));
       } catch (err) {
         setError(err.message);
       }
@@ -65,8 +90,22 @@ function ProductDetailPage() {
     loadCartItem();
   }, []);
 
-  const needsSize = product?.categoria === "Camiseta";
-  const outOfStock = product?.stock === 0;
+  const printfulVariants = product?.printful?.variants || [];
+  const isPrintfulProduct = printfulVariants.length > 0;
+  const isPrint = product?.categoria === "Print" && isPrintfulProduct;
+  const printSizes = [...new Set(printfulVariants.map(getVariantSize).filter(Boolean))];
+  const framedVariants = product?.printful?.framed?.variants || [];
+  const framedForSize = framedVariants.filter((variant) => normalizeOption(getVariantSize(variant)) === normalizeOption(printSize));
+  const canFrame = isPrint && framedForSize.length > 0;
+  const frameColors = [...new Set(framedForSize.map(getFrameColor).filter(Boolean))];
+  const activePrintVariants = framed && canFrame ? framedForSize : printfulVariants.filter((variant) => normalizeOption(getVariantSize(variant)) === normalizeOption(printSize));
+  const selectedPrintfulVariant = isPrint
+    ? activePrintVariants.find((variant) => !framed || getFrameColor(variant) === frameColor) || activePrintVariants[0]
+    : printfulVariants.find((variant) => variant.id.toString() === printfulVariantId);
+  const displayedPrice = selectedPrintfulVariant?.price || product?.precio;
+  const displayedCurrency = selectedPrintfulVariant?.currency || "EUR";
+  const needsSize = product?.categoria === "Camiseta" && !isPrintfulProduct;
+  const outOfStock = isPrintfulProduct ? printfulVariants.length === 0 : product?.stock === 0;
 
 const validateCart = () => {
   const qtyNumber = Number(quantity);
@@ -103,18 +142,29 @@ const validateCart = () => {
     try {
       setSaving(true);
 
-      const payload = { cantidad: Number(quantity), talla: needsSize ? size : undefined,};
+      const payload = {
+        cantidad: Number(quantity),
+        talla: product.categoria === "Camiseta"
+          ? (needsSize ? size : selectedPrintfulVariant?.size || selectedPrintfulVariant?.name?.split(" / ").at(-1))
+          : undefined,
+        ...(isPrintfulProduct ? { printfulVariantId: selectedPrintfulVariant?.id } : {}),
+      };
 
       if (cartItemId) {
         await updateCartItem(cartItemId, payload);
-        setMessage("Carrito actualizado");
+        setMessage("Encargo actualizado");
       } else {
         await createCartItem({
           producto: product._id,
           ...payload,
+          productData: product,
+          printfulProductId: product.printful?.syncProductId,
+          printfulVariantName: selectedPrintfulVariant?.name,
+          printfulCatalogVariantId: selectedPrintfulVariant?.variantId,
+          precioUnitario: Number(displayedPrice),
         });
         window.dispatchEvent(new Event("cartUpdated"));
-        setMessage("Añadido al carrito");
+        setMessage("Añadido a tus encargos");
       }
 
       setTimeout(() => navigate("/cart"), 600);
@@ -179,18 +229,13 @@ const validateCart = () => {
           <div className="detalle-producto-content">
 
             <h1>{product.nombre}</h1>
-            <h3>{product.precio} €</h3>
+            <h3>{displayedPrice} {displayedCurrency === "EUR" ? "€" : displayedCurrency}</h3>
+            <p className="shipping-note">más gastos de envío</p>
             <p>{product.descripcion}</p>
-
-            {product.stock < 3 && product.stock !== 0 && (
-              <div className="mensaje-alerta">
-                <p>Solo hay {product.stock} en stock!</p>
-              </div>
-            )}
 
             {outOfStock && (
               <div className="mensaje-alerta">
-                <p>Producto agotado</p>
+                <p>Producto no disponible para encargo</p>
               </div>
             )}
            
@@ -200,31 +245,53 @@ const validateCart = () => {
               </div>
             )}
 
-            {(outOfStock || !user) && (
+            {!outOfStock && isPrint && (
+              <div className="selectores-producto">
+                <div className="form-group-selectores talla">
+                  <label htmlFor="print-size">Medida</label>
+                  <StyledSelect id="print-size" value={printSize} onChange={(value) => { setPrintSize(value); setFramed(false); setFrameColor(""); }} options={printSizes.map((option) => ({ value:option, label:option }))} />
+                </div>
+                {canFrame && (
+                  <div className="form-group-selectores">
+                    <label htmlFor="framed"><input id="framed" type="checkbox" checked={framed} onChange={(event) => { setFramed(event.target.checked); setFrameColor(event.target.checked ? frameColors[0] || "" : ""); }} /> Enmarcado</label>
+                  </div>
+                )}
+                {framed && frameColors.length > 1 && (
+                  <div className="form-group-selectores talla">
+                    <label htmlFor="frame-color">Color del marco</label>
+                    <StyledSelect id="frame-color" value={frameColor} onChange={setFrameColor} options={frameColors.map((color) => ({ value:color, label:color }))} />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!outOfStock && isPrintfulProduct && !isPrint && (
+              <div className="selectores-producto">
+                <div className="form-group-selectores talla">
+                  <label htmlFor="printful-variant">Talla</label>
+                  <StyledSelect id="printful-variant" value={printfulVariantId} onChange={setPrintfulVariantId} options={printfulVariants.map((variant) => ({ value:variant.id, label:variant.name.split(" / ").at(-1) }))} />
+                </div>
+              </div>
+            )}
+
+            {outOfStock && (
               <div className="botonera solo">
                <Link className="button" to="/">Volver</Link>
               </div>
             )}
 
-            {!outOfStock && user && (
+            {!outOfStock && (
               <>
               <div className="selectores-producto">
                 <div className="form-group-selectores">
                   <label htmlFor="cantidad">Cantidad</label>
-                  <input className="search-input" type="number" min="1" step="1"id="cantidad" value={quantity} onChange={(e) => setQuantity(e.target.value)}/>
+                  <input className="carrito-control carrito-cantidad quantity-control" id="cantidad" min="1" step="1" style={{ width:`calc(${Math.max(1, String(quantity || "").length)}ch + 2rem)` }} type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)}/>
                 </div>
 
             {needsSize && (
                   <div className="form-group-selectores talla">
                     <label htmlFor="talla">Talla</label>
-                    <select className="search-input" id="talla" value={size} onChange={(e) => setSize(e.target.value)}>
-                      <option value="">Selecciona talla</option>
-                      <option value="XS">XS</option>
-                      <option value="S">S</option>
-                      <option value="M">M</option>
-                      <option value="L">L</option>
-                      <option value="XL">XL</option>
-                    </select>
+                    <StyledSelect id="talla" value={size} onChange={setSize} options={[{ value:"", label:"Selecciona talla" }, ...["XS", "S", "M", "L", "XL"].map((option) => ({ value:option, label:option }))]} />
                   </div>
                   
                 )}
@@ -238,11 +305,9 @@ const validateCart = () => {
                   </div>}
 
                 <div className="botonera dos">
-                  {user && (
-                    <button className="button" disabled={saving || (needsSize && !size)} onClick={handleCart}>
-                      {saving ? "Procesando..." : cartItemId ? "Actualizar carrito" : "Añadir al carrito"}
-                    </button>
-                  )}
+                  <button className="button" disabled={saving || (needsSize && !size) || (isPrintfulProduct && !selectedPrintfulVariant)} onClick={handleCart}>
+                      {saving ? "Procesando..." : cartItemId ? "Actualizar encargo" : "Añadir a encargos"}
+                  </button>
 
                   <Link className="button" to="/">Volver</Link>
                 </div>

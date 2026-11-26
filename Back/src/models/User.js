@@ -1,5 +1,38 @@
 import mongoose from "mongoose";
 
+const direccionEnvioSchema = new mongoose.Schema({
+    tipoVia: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+    nombreVia: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+    numero: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+    ciudad: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+    provincia: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+    pais: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+}, { _id: false });
+
 const userSchema = new mongoose.Schema({
     name: {
         type: String,
@@ -18,6 +51,10 @@ const userSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true
+    },
+    direccionEnvio: {
+        type: direccionEnvioSchema,
+        required: true,
     },
     admin: {
         type: Boolean,

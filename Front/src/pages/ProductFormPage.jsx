@@ -1,16 +1,18 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { createProduct, updateProduct, getProductById } from "../services/productService";
-import { useAuth } from "../hooks/useAuth";  
+import ImageUploadField from "../components/ImageUploadField";
+import StyledSelect from "../components/StyledSelect";
 
 const initialForm = {
   nombre: "",
-  stock: "",
-  precio: "",
   imagen: "",
   imagenDetalle: "",
   descripcion: "",
   categoria: "",
+  printfulSyncProductId: "",
+  printFinish: "mate",
+  printfulFramedSyncProductId: "",
 };
 
 function ProductFormPage({}) {
@@ -48,12 +50,13 @@ function ProductFormPage({}) {
 
         setForm({
           nombre: data.nombre,
-          stock: data.stock,
-          precio: data.precio,
           imagen: data.imagen,
           imagenDetalle: data.imagenDetalle,
           descripcion: data.descripcion,
           categoria: data.categoria,
+          printfulSyncProductId: data.printfulSyncProductId || "",
+          printFinish: data.printFinish || "mate",
+          printfulFramedSyncProductId: data.printfulFramedSyncProductId || "",
         });
 
       } catch (error) {
@@ -82,6 +85,11 @@ function ProductFormPage({}) {
     }));
   };
 
+  const handleImageUploaded = (field, imageUrl) => {
+    setForm((prev) => ({ ...prev, [field]: imageUrl }));
+    setError("");
+  };
+
   const validateForm = () => {
     if (!form.nombre.trim()) {
       return "Ingresa el nombre del producto.";
@@ -103,24 +111,20 @@ function ProductFormPage({}) {
       return "Falta indicar una categoría del producto.";
     }
 
-    if (!form.precio) {
-      return "Falta indicar el precio del producto.";
+    if (form.printfulSyncProductId && (!Number.isInteger(Number(form.printfulSyncProductId)) || Number(form.printfulSyncProductId) < 1)) {
+      return "El ID de producto de Printful debe ser un número entero positivo.";
     }
 
-    if (Number(form.precio) < 0) {
-      return "El precio no puede ser negativo.";
+    if (!form.printfulSyncProductId) {
+      return "Indica el ID de producto de Printful.";
     }
 
-    if (!form.stock === "") {
-      return "Indica el stock del producto.";
+    if (form.printfulFramedSyncProductId && (!Number.isInteger(Number(form.printfulFramedSyncProductId)) || Number(form.printfulFramedSyncProductId) < 1)) {
+      return "El ID de producto enmarcado de Printful debe ser un número entero positivo.";
     }
 
-    if (!Number.isInteger(Number(form.stock))) {
-      return "El stock debe ser un número entero.";
-    }
-
-    if (Number(form.stock) < 0) {
-      return "El stock no puede ser negativo.";
+    if (form.categoria === "Print" && form.printFinish === "mate" && form.printfulFramedSyncProductId === form.printfulSyncProductId && form.printfulFramedSyncProductId) {
+      return "El producto enmarcado debe tener un ID de Printful distinto del póster base.";
     }
 
     if (!form.imagen.trim()) {
@@ -151,12 +155,15 @@ function ProductFormPage({}) {
 
     const productData = {
       nombre: form.nombre.trim(),
-      precio: Number(form.precio),
-      stock: Number(form.stock),
       imagen: form.imagen.trim(),
       imagenDetalle: form.imagenDetalle.trim(),
       descripcion: form.descripcion.trim(),
       categoria: form.categoria.trim(),
+      printfulSyncProductId: form.printfulSyncProductId ? Number(form.printfulSyncProductId) : null,
+      printFinish: form.categoria === "Print" ? form.printFinish : null,
+      printfulFramedSyncProductId: form.categoria === "Print" && form.printFinish === "mate" && form.printfulFramedSyncProductId
+        ? Number(form.printfulFramedSyncProductId)
+        : null,
     };
 
     try {
@@ -224,48 +231,50 @@ function ProductFormPage({}) {
           <textarea className="search-input" placeholder="Descripción del producto" id="descripcion" name="descripcion" value={form.descripcion} onChange={handleChange}/>
         </div>
 
-        <div className="form-group-3">
+        <div className="form-group-3 product-catalog-fields">
           <div>
             <label htmlFor="categoria">Categoría:</label>
-            <select className="search-input" id="categoria" name="categoria" value={form.categoria} onChange={handleChange}>
-              <option value="">Selecciona una categoría</option>
-              <option value="Camiseta">Camiseta</option>
-              <option value="Print">Print</option>
-            </select>
+            <StyledSelect id="categoria" name="categoria" value={form.categoria} onChange={(value) => handleChange({ target:{ name:"categoria", value } })} options={[{ value:"", label:"Selecciona una categoría" }, { value:"Camiseta", label:"Camiseta" }, { value:"Print", label:"Print" }]} />
           </div>
 
+          {form.categoria === "Print" && (
+            <div>
+              <label htmlFor="printFinish">Acabado:</label>
+              <StyledSelect id="printFinish" name="printFinish" value={form.printFinish} onChange={(value) => handleChange({ target:{ name:"printFinish", value } })} options={[{ value:"mate", label:"Mate" }, { value:"brillo", label:"Brillo (luster)" }]} />
+            </div>
+          )}
+
+          {form.categoria === "Camiseta" && (
+            <div>
+              <label htmlFor="printfulSyncProductId">ID Printful</label>
+              <input className="search-input" type="text" inputMode="numeric" placeholder="Sin asignar" id="printfulSyncProductId" name="printfulSyncProductId" value={form.printfulSyncProductId} onChange={handleChange}/>
+              <small>El ID es obligatorio para guardar y publicar el producto.</small>
+            </div>
+          )}
+        </div>
+
+        {form.categoria !== "Camiseta" && <div className="form-group-3 product-catalog-fields">
           <div>
-            <label htmlFor="precio">Precio:</label>
-            <input className="search-input" type="number" step="0.01" placeholder="Precio del producto" id="precio" name="precio" value={form.precio} onChange={handleChange}/>
+            <label htmlFor="printfulSyncProductId">ID Printful*</label>
+            <input className="search-input" type="text" inputMode="numeric" placeholder="Sin asignar" id="printfulSyncProductId" name="printfulSyncProductId" value={form.printfulSyncProductId} onChange={handleChange}/>
           </div>
 
-          <div>
-            <label htmlFor="stock">Stock:</label>
-            <input className="search-input" type="number" step="1" placeholder="Stock del producto" id="stock" name="stock" value={form.stock} onChange={handleChange}/>
-          </div>
+          {form.categoria === "Print" && form.printFinish === "mate" && (
+            <div>
+              <label htmlFor="printfulFramedSyncProductId">ID enmarcado Printful**</label>
+              <input className="search-input" type="text" inputMode="numeric" placeholder="Opcional" id="printfulFramedSyncProductId" name="printfulFramedSyncProductId" value={form.printfulFramedSyncProductId} onChange={handleChange}/>
+            </div>
+          )}
+        </div>}
+
+        <div className="product-catalog-notes">
+          {form.categoria !== "Camiseta" && <small>* ID del producto de Printful sin marco. Es obligatorio para guardar y publicar el producto.</small>}
+          {form.categoria === "Print" && form.printFinish === "mate" && <small>** Debe tener el mismo diseño que el producto base.</small>}
         </div>
 
-        <div className="form-group">
-          <label htmlFor="imagen">Imagen:</label>
-          <input className="search-input" type="text" placeholder="URL de la imagen del producto" id="imagen" name="imagen" onError={(e) => {e.target.style.display = "none";}} value={form.imagen} onChange={handleChange}/>
-        </div>
+        <ImageUploadField id="imagen" label="Imagen de catálogo" value={form.imagen} recommendedSize="1200 × 800 px (3:2)" onUploaded={(imageUrl) => handleImageUploaded("imagen", imageUrl)} />
 
-        {form.imagen.trim() && (
-          <div className="imagen-preview">
-            <img src={form.imagen} alt="Vista previa" />
-          </div>
-        )}
-
-        <div className="form-group">
-          <label htmlFor="imagenDetalle">Imagen detalle:</label>
-          <input className="search-input" type="text" placeholder="URL de la imagen del detalle del producto" id="imagenDetalle" name="imagenDetalle" onError={(e) => {e.target.style.display = "none";}} value={form.imagenDetalle} onChange={handleChange}/>
-        </div>
-
-        {form.imagenDetalle.trim() && (
-          <div className="imagen-preview">
-            <img src={form.imagenDetalle} alt="Vista previa" />
-          </div>
-        )}
+        <ImageUploadField id="imagenDetalle" label="Imagen de detalle" value={form.imagenDetalle} recommendedSize="1400 × 1400 px (1:1)" onUploaded={(imageUrl) => handleImageUploaded("imagenDetalle", imageUrl)} />
 
         {error && (
           <div className="mensaje-alerta">

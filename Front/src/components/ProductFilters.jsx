@@ -1,7 +1,6 @@
 
-import { useState } from "react";
-
 import SearchBox from "../components/SearchBox";
+import StyledSelect from "../components/StyledSelect";
 
 function ProductFilters ({categoriaSeleccionada, sortBy, onCategoryChange, onSortBy, products}) {
 
@@ -11,20 +10,9 @@ function ProductFilters ({categoriaSeleccionada, sortBy, onCategoryChange, onSor
             <div className="header-section">
                 <SearchBox products={products}/>
 
-                <select className="search-input" value={categoriaSeleccionada} onChange={(event) => onCategoryChange(event.target.value)}>
-                    {categorias.map(categoria =>(
-                        <option key={categoria} value={categoria}>{categoria}</option>
-                    ))}
-                </select>
+                <StyledSelect className="product-filter-select" value={categoriaSeleccionada} onChange={onCategoryChange} options={categorias.map((categoria) => ({ value:categoria, label:categoria }))} />
 
-                <select className="search-input" value={sortBy} onChange={(event) => onSortBy(event.target.value) }>
-                    <option value="default">Lo más nuevo</option>
-                    <option value="az">A-Z</option>
-                    <option value="za">Z-A</option>
-                    <option value="mas barato">Más barato</option>
-                    <option value="mas caro">Más caro</option>
-                    
-                </select>
+                <StyledSelect className="product-filter-select" value={sortBy} onChange={onSortBy} options={[{ value:"default", label:"Lo más nuevo" }, { value:"az", label:"A-Z" }, { value:"za", label:"Z-A" }, { value:"mas barato", label:"Más barato" }, { value:"mas caro", label:"Más caro" }]} />
             </div>
     )
 }
