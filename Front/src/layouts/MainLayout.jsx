@@ -6,13 +6,12 @@ import Navbar from "../components/Navbar";
 
 function MainLayout() {
     return (
-        <>
+        <div className="site-layout">
             <Header/>
             <Navbar/>
-            <Outlet/>
+            <div className="site-content"><Outlet/></div>
             <Footer/>
-
-        </>
+        </div>
     )
 }
 

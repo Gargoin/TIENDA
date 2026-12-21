@@ -101,7 +101,7 @@ function ProductDetailPage() {
   const activePrintVariants = framed && canFrame ? framedForSize : printfulVariants.filter((variant) => normalizeOption(getVariantSize(variant)) === normalizeOption(printSize));
   const selectedPrintfulVariant = isPrint
     ? activePrintVariants.find((variant) => !framed || getFrameColor(variant) === frameColor) || activePrintVariants[0]
-    : printfulVariants.find((variant) => variant.id.toString() === printfulVariantId);
+    : printfulVariants.find((variant) => String(variant.id) === String(printfulVariantId));
   const displayedPrice = selectedPrintfulVariant?.price || product?.precio;
   const displayedCurrency = selectedPrintfulVariant?.currency || "EUR";
   const needsSize = product?.categoria === "Camiseta" && !isPrintfulProduct;
@@ -120,6 +120,14 @@ const validateCart = () => {
 
   if (qtyNumber <= 0) {
     return "La cantidad debe ser mayor que 0.";
+  }
+
+  if (needsSize && !size) {
+    return "Selecciona una talla.";
+  }
+
+  if (isPrintfulProduct && !selectedPrintfulVariant) {
+    return "Selecciona una talla o variante válida.";
   }
 
   return null;
@@ -305,7 +313,7 @@ const validateCart = () => {
                   </div>}
 
                 <div className="botonera dos">
-                  <button className="button" disabled={saving || (needsSize && !size) || (isPrintfulProduct && !selectedPrintfulVariant)} onClick={handleCart}>
+                  <button className="button" disabled={saving} onClick={handleCart}>
                       {saving ? "Procesando..." : cartItemId ? "Actualizar encargo" : "Añadir a encargos"}
                   </button>
 

@@ -1,4 +1,6 @@
 import User from "../models/User.js";
+import Cart from "../models/Cart.js";
+import Product from "../models/Product.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
@@ -24,8 +26,10 @@ const getUserPayload = (user) => ({
 });
 
 const hasValidShippingAddress = (direccionEnvio) => {
-    const camposDireccion = ["tipoVia", "nombreVia", "numero", "ciudad", "provincia", "pais"];
-    return direccionEnvio && !camposDireccion.some((campo) => !String(direccionEnvio[campo] || "").trim());
+    const requiredFields = ["address1", "address2", "city", "state_name", "country_code", "zip"];
+    return direccionEnvio
+        && !requiredFields.some((field) => !String(direccionEnvio[field] || "").trim())
+        && /^[A-Za-z]{2}$/.test(direccionEnvio.country_code.trim());
 };
 
 export const register = async (req, res) => {
@@ -143,5 +147,66 @@ export const updateContactDetails = async (req, res) => {
         res.json({ user: getUserPayload(user) });
     } catch (error) {
         res.status(500).json({ message: "No se pudieron actualizar los datos de contacto." });
+    }
+};
+
+export const changePassword = async (req, res) => {
+    try {
+        const { currentPassword, newPassword, confirmPassword } = req.body;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            return res.status(422).json({ message: "Todos los campos de contraseña son obligatorios." });
+        }
+        if (!isPasswordValid(newPassword)) {
+            return res.status(422).json({ message: "La nueva contraseña debe tener al menos 6 caracteres." });
+        }
+        if (newPassword !== confirmPassword) {
+            return res.status(422).json({ message: "Las nuevas contraseñas no coinciden." });
+        }
+
+        const user = await User.findById(req.user.userId);
+        if (!user) return res.status(404).json({ message: "Usuario no encontrado." });
+
+        const passwordMatches = await bcrypt.compare(currentPassword, user.password);
+        if (!passwordMatches) {
+            return res.status(401).json({ message: "La contraseña actual no es correcta." });
+        }
+
+        user.password = await bcrypt.hash(newPassword, 10);
+        await user.save();
+        res.json({ message: "Contraseña actualizada correctamente." });
+    } catch (error) {
+        res.status(500).json({ message: "No se pudo actualizar la contraseña." });
+    }
+};
+
+export const deleteAccount = async (req, res) => {
+    try {
+        const { password } = req.body;
+        if (!password) return res.status(422).json({ message: "Introduce tu contraseña para eliminar la cuenta." });
+
+        const user = await User.findById(req.user.userId);
+        if (!user) return res.status(404).json({ message: "Usuario no encontrado." });
+
+        const passwordMatches = await bcrypt.compare(password, user.password);
+        if (!passwordMatches) {
+            return res.status(401).json({ message: "La contraseña no es correcta." });
+        }
+
+        const cart = await Cart.findOne({ usuario: user._id });
+        if (cart) {
+            for (const item of cart.items) {
+                // Los productos de Printful no reservan stock local.
+                if (!item.printfulProductId) {
+                    await Product.findByIdAndUpdate(item.producto, { $inc: { stock: item.cantidad } });
+                }
+            }
+            await Cart.deleteOne({ _id: cart._id });
+        }
+
+        await User.deleteOne({ _id: user._id });
+        res.json({ message: "Cuenta eliminada correctamente." });
+    } catch (error) {
+        res.status(500).json({ message: "No se pudo eliminar la cuenta." });
     }
 };

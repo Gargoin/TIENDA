@@ -3,12 +3,6 @@ import Request from "../models/Request.js";
 import User from "../models/User.js";
 import { createPrintfulClient } from "../services/printful.service.js";
 
-const countryCodes = { españa: "ES", espana: "ES", spain: "ES", portugal: "PT", france: "FR", francia: "FR", germany: "DE", alemania: "DE", italy: "IT", italia: "IT" };
-const getCountryCode = (country) => {
-  const value = String(country || "").trim();
-  return /^[A-Za-z]{2}$/.test(value) ? value.toUpperCase() : countryCodes[value.toLowerCase()] || "ES";
-};
-
 const buildQuote = async (userId) => {
   const [user, cart] = await Promise.all([
     User.findById(userId),
@@ -30,11 +24,8 @@ const buildQuote = async (userId) => {
   const rates = await client.getShippingRates({
     recipient: {
       name: user.name,
-      address1: `${address.tipoVia} ${address.nombreVia}, ${address.numero}`,
-      city: address.ciudad,
-      state_name: address.provincia,
-      country_code: getCountryCode(address.pais),
-      country_name: address.pais,
+      email: user.email,
+      ...address.toObject(),
     },
     items: printfulItems,
   });
@@ -83,16 +74,26 @@ export const getRequests = async (_req, res) => {
   }
 };
 
+export const deleteRequest = async (req, res) => {
+  try {
+    const request = await Request.findByIdAndDelete(req.params.id);
+    if (!request) return res.status(404).json({ message: "Encargo no encontrado." });
+    res.json({ message: "Encargo eliminado correctamente." });
+  } catch (_error) {
+    res.status(500).json({ message: "No se pudo eliminar el encargo." });
+  }
+};
+
 const buildGuestQuote = async ({ recipient, items }) => {
   if (!recipient?.name || !recipient?.email || !recipient?.direccionEnvio || !Array.isArray(items) || !items.length) throw new Error("Completa los datos de contacto y añade al menos un producto.");
   const address = recipient.direccionEnvio;
   const client = createPrintfulClient();
-  const rates = await client.getShippingRates({ recipient: { name: recipient.name, address1: `${address.tipoVia} ${address.nombreVia}, ${address.numero}`, city: address.ciudad, state_name: address.provincia, country_code: getCountryCode(address.pais), country_name: address.pais }, items: items.map((item) => ({ variant_id: item.printfulCatalogVariantId, quantity: item.cantidad })) });
+  const rates = await client.getShippingRates({ recipient: { name: recipient.name, email: recipient.email, ...address }, items: items.map((item) => ({ variant_id: item.printfulCatalogVariantId, quantity: item.cantidad })) });
   const shipping = rates.result?.find((rate) => rate.id === "STANDARD") || rates.result?.[0];
   if (!shipping) throw new Error("Printful no ha podido calcular el envío para esta dirección.");
   const quoteItems = items.map((item) => ({ nombre: item.producto.nombre, variante: item.printfulVariantName || item.talla || "", cantidad: item.cantidad, precioUnitario: Number(item.precioUnitario), precioLinea: Number(item.precioUnitario) * item.cantidad }));
   const subtotal = quoteItems.reduce((total, item) => total + item.precioLinea, 0);
-  return { items: quoteItems, subtotal, envio: { importe: Number(shipping.rate), moneda: shipping.currency || "EUR", metodo: shipping.name || "Envío estándar" }, total: subtotal + Number(shipping.rate), destinatario: recipient };
+  return { items: quoteItems, subtotal, envio: { importe: Number(shipping.rate), moneda: shipping.currency || "EUR", metodo: shipping.name || "Envío estándar" }, total: subtotal + Number(shipping.rate), destinatario: { nombre: recipient.name, email: recipient.email, direccionEnvio: recipient.direccionEnvio } };
 };
 
 export const getGuestRequestQuote = async (req, res) => { try { res.json(await buildGuestQuote(req.body)); } catch (error) { res.status(422).json({ message: error.message }); } };

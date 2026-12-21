@@ -1,34 +1,45 @@
 import mongoose from "mongoose";
 
 const direccionEnvioSchema = new mongoose.Schema({
-    tipoVia: {
+    address1: {
         type: String,
         required: true,
         trim: true,
     },
-    nombreVia: {
+    address2: {
         type: String,
         required: true,
         trim: true,
     },
-    numero: {
+    city: {
         type: String,
         required: true,
         trim: true,
     },
-    ciudad: {
+    state_code: {
+        type: String,
+        trim: true,
+    },
+    state_name: {
         type: String,
         required: true,
         trim: true,
     },
-    provincia: {
+    country_code: {
+        type: String,
+        required: true,
+        trim: true,
+        uppercase: true,
+        minlength: 2,
+        maxlength: 2,
+    },
+    zip: {
         type: String,
         required: true,
         trim: true,
     },
-    pais: {
+    phone: {
         type: String,
-        required: true,
         trim: true,
     },
 }, { _id: false });

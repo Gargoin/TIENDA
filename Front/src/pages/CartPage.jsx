@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { getProductById } from "../services/productService";
 import { clearCart, deleteCartItem, getCart, updateCartItem } from "../services/cartService";
+import { getRequestQuote } from "../services/requestService";
 
 const SIZES = ["XS", "S", "M", "L", "XL"];
 
@@ -52,11 +53,23 @@ function CartPage() {
   const [itemProducts, setItemProducts] = useState({});
   const [loadingOptionsFor, setLoadingOptionsFor] = useState(null);
   const [openSelectorId, setOpenSelectorId] = useState(null);
+  const [shippingCost, setShippingCost] = useState(null);
 
   const formatPrice = (value) => Number(Number(value).toFixed(2)).toString();
   const refreshCart = async () => {
     const data = await getCart();
-    setCart(data?.items ? data : { items: [] });
+    const nextCart = data?.items ? data : { items: [] };
+    setCart(nextCart);
+    if (!user || !nextCart.items.length) {
+      setShippingCost(null);
+      return;
+    }
+    try {
+      const quote = await getRequestQuote();
+      setShippingCost(Number(quote.envio.importe));
+    } catch {
+      setShippingCost(null);
+    }
   };
 
   useEffect(() => {
@@ -176,6 +189,7 @@ function CartPage() {
 
   const getItemUnitPrice = (item) => item.precioUnitario ?? item.producto.precio;
   const total = cart.items.reduce((amount, item) => amount + (getItemUnitPrice(item) * item.cantidad), 0);
+  const orderTotal = total + (shippingCost ?? 0);
 
   return (
     <main>
@@ -224,7 +238,7 @@ function CartPage() {
           </div>
 
           <div className="botonera solo"><button className="button logout" disabled={updating} onClick={() => setConfirmAction({ type: "clearCart" })}>Vaciar encargos</button></div>
-          <div className="carrito-total"><h4>Subtotal de productos:<strong className="total-verde"> {formatPrice(total)} €</strong></h4><p>El envío y el importe definitivo se confirmarán antes del pago.</p><div className="botonera"><button className="button" onClick={() => navigate("/")}>Seguir viendo el catálogo</button><button className="button-success" onClick={() => navigate("/orden")} type="button">Enviar solicitud de encargo</button></div></div>
+          <div className="carrito-total"><p>{!user ? <strong>Los gastos de envío se calcularán más tarde.</strong> : <>Gastos de envío: <strong>{shippingCost === null ? "Pendiente de calcular" : `${formatPrice(shippingCost)} €`}</strong></>}</p><h4>Total:<strong className="total-verde"> {formatPrice(orderTotal)} €</strong></h4><p>El envío y el importe definitivo se confirmarán antes del pago.</p><div className="botonera"><button className="button" onClick={() => navigate("/")}>Seguir viendo el catálogo</button><button className="button-success" onClick={() => navigate("/orden")} type="button">Enviar solicitud de encargo</button></div></div>
 
           {confirmAction && <div className="modal-overlay" onClick={() => setConfirmAction(null)}><div className="modal" onClick={(event) => event.stopPropagation()}><h2>{confirmAction.type === "clearCart" ? "Vaciar encargos" : "Eliminar producto"}</h2><p>{confirmAction.type === "clearCart" ? "¿Seguro que quieres vaciar todos tus encargos?" : <>¿Eliminar <strong>{confirmAction.item.producto.nombre}</strong> de tus encargos?</>}</p><div className="modal-actions"><button className="button-modal secondary" onClick={() => setConfirmAction(null)}>Cancelar</button><button className="button-modal danger" disabled={updating} onClick={async () => { if (confirmAction.type === "clearCart") await handleClearCart(); else await handleDeleteItem(confirmAction.item._id); setConfirmAction(null); }}>{updating ? "Procesando..." : "Confirmar"}</button></div></div></div>}
         </div>

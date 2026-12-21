@@ -17,12 +17,11 @@ describe ("Auth User", function () {
             email: "test@test.com",
             password: "abc.123-",
             direccionEnvio: {
-                tipoVia: "Calle",
-                nombreVia: "Ejemplo",
-                numero: "1",
-                ciudad: "Madrid",
-                provincia: "Madrid",
-                pais: "España",
+                address1: "Calle Ejemplo, 1",
+                city: "Madrid",
+                state_name: "Madrid",
+                country_code: "ES",
+                zip: "28001",
             },
         };
 
@@ -41,12 +40,11 @@ describe ("Auth User", function () {
             email: "test@test.com",
             password: "abc.123-",
             direccionEnvio: {
-                tipoVia: "Calle",
-                nombreVia: "Ejemplo",
-                numero: "1",
-                ciudad: "Madrid",
-                provincia: "Madrid",
-                pais: "España",
+                address1: "Calle Ejemplo, 1",
+                city: "Madrid",
+                state_name: "Madrid",
+                country_code: "ES",
+                zip: "28001",
             },
         };
 

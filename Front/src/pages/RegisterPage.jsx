@@ -11,16 +11,17 @@ const initialForm = {
     emailConfirm: "",
     password: "",
     passwordConfirm: "",
-    tipoVia: "Calle",
-    nombreVia: "",
-    numero: "",
-    ciudad: "",
-    provincia: "",
-    pais: "España",
+    address1: "",
+    address2: "",
+    city: "",
+    state_code: "",
+    state_name: "",
+    country_code: "ES",
+    zip: "",
+    phone: "",
 };
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const STREET_TYPES = ["Calle", "Avenida", "Plaza", "Paseo", "Camino", "Otro"];
 
 function RegisterPage() {
 
@@ -70,7 +71,7 @@ function RegisterPage() {
         return "Las contraseñas no coinciden";
     }
 
-    const addressFields = ["tipoVia", "nombreVia", "numero", "ciudad", "provincia", "pais"];
+    const addressFields = ["address1", "address2", "city", "state_name", "country_code", "zip"];
     if (addressFields.some((field) => !form[field].trim())) {
         return "Completa todos los datos de envío";
     }
@@ -99,14 +100,7 @@ function RegisterPage() {
             name: form.name.trim(),   
             email: form.email.trim(),
             password: form.password,
-            direccionEnvio: {
-                tipoVia: form.tipoVia,
-                nombreVia: form.nombreVia.trim(),
-                numero: form.numero.trim(),
-                ciudad: form.ciudad.trim(),
-                provincia: form.provincia.trim(),
-                pais: form.pais.trim(),
-            },
+            direccionEnvio: Object.fromEntries(Object.entries({ ...form }).filter(([key]) => ["address1", "address2", "city", "state_code", "state_name", "country_code", "zip", "phone"].includes(key)).map(([key, value]) => [key, value.trim()])),
         };
 
         const data = await register (userData);
@@ -182,32 +176,36 @@ function RegisterPage() {
                             <h2 id="shipping-address-title">Datos de envío</h2>
                             <div className="register-form-row">
                                 <div className="form-group-login">
-                                    <label htmlFor="tipoVia">Tipo de vía: </label>
-                                    <StyledSelect id="tipoVia" name="tipoVia" onChange={(value) => setForm({ ...form, tipoVia: value })} options={STREET_TYPES.map((streetType) => ({ value: streetType, label: streetType }))} value={form.tipoVia}/>
+                                    <label htmlFor="address1">Dirección: </label>
+                                    <input className="search-input" placeholder="Calle y número" type="text" name="address1" id="address1" value={form.address1} onChange={handleChange}/>
                                 </div>
                                 <div className="form-group-login">
-                                    <label htmlFor="nombreVia">Nombre de la vía: </label>
-                                    <input className="search-input" placeholder="Nombre de la vía" type="text" name="nombreVia" id="nombreVia" value={form.nombreVia} onChange={handleChange}/>
-                                </div>
-                            </div>
-                            <div className="register-form-row">
-                                <div className="form-group-login">
-                                    <label htmlFor="numero">Nº: </label>
-                                    <input className="search-input" placeholder="Nº, portal, piso..." type="text" name="numero" id="numero" value={form.numero} onChange={handleChange}/>
-                                </div>
-                                <div className="form-group-login">
-                                    <label htmlFor="ciudad">Ciudad: </label>
-                                    <input className="search-input" placeholder="Ciudad" type="text" name="ciudad" id="ciudad" value={form.ciudad} onChange={handleChange}/>
+                                    <label htmlFor="address2">Piso y puerta: </label>
+                                    <input className="search-input" placeholder="Piso, puerta, portal..." type="text" name="address2" id="address2" value={form.address2} onChange={handleChange}/>
                                 </div>
                             </div>
                             <div className="register-form-row">
                                 <div className="form-group-login">
-                                    <label htmlFor="provincia">Provincia: </label>
-                                    <input className="search-input" placeholder="Provincia" type="text" name="provincia" id="provincia" value={form.provincia} onChange={handleChange}/>
+                                    <label htmlFor="city">Ciudad: </label>
+                                    <input className="search-input" placeholder="Ciudad" type="text" name="city" id="city" value={form.city} onChange={handleChange}/>
                                 </div>
                                 <div className="form-group-login">
-                                    <label htmlFor="pais">País: </label>
-                                    <input className="search-input" placeholder="País" type="text" name="pais" id="pais" value={form.pais} onChange={handleChange}/>
+                                    <label htmlFor="state_name">Provincia: </label>
+                                    <input className="search-input" placeholder="Provincia o estado" type="text" name="state_name" id="state_name" value={form.state_name} onChange={handleChange}/>
+                                </div>
+                            </div>
+                            <div className="register-form-row shipping-contact-row">
+                                <div className="form-group-login">
+                                    <label htmlFor="country_code">País: </label>
+                                    <StyledSelect id="country_code" name="country_code" onChange={(value) => setForm({ ...form, country_code: value })} options={[{ value: "ES", label: "España" }, { value: "PT", label: "Portugal" }, { value: "FR", label: "Francia" }, { value: "IT", label: "Italia" }, { value: "DE", label: "Alemania" }]} value={form.country_code}/>
+                                </div>
+                                <div className="form-group-login">
+                                    <label htmlFor="zip">Código postal: </label>
+                                    <input className="search-input" placeholder="Código postal" type="text" name="zip" id="zip" value={form.zip} onChange={handleChange}/>
+                                </div>
+                                <div className="form-group-login">
+                                    <label htmlFor="phone">Teléfono (opcional): </label>
+                                    <input className="search-input" type="tel" name="phone" id="phone" value={form.phone} onChange={handleChange}/>
                                 </div>
                             </div>
                         </section>

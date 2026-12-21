@@ -44,3 +44,23 @@ export const updateContactDetails = async (contactData) => {
     });
     return handleResponse(response);
 };
+
+export const changePassword = async (passwordData) => {
+    const token = localStorage.getItem("token");
+    const response = await fetch(`${API_URL}/password`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(passwordData),
+    });
+    return handleResponse(response);
+};
+
+export const deleteAccount = async (password) => {
+    const token = localStorage.getItem("token");
+    const response = await fetch(`${API_URL}/account`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ password }),
+    });
+    return handleResponse(response);
+};

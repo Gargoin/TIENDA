@@ -2,6 +2,10 @@ const API_URL = `${import.meta.env.VITE_API_URL}/cart`;
 const GUEST_CART_KEY = "guestEncargos";
 const guestCart = () => JSON.parse(localStorage.getItem(GUEST_CART_KEY) || "[]");
 const saveGuestCart = (items) => { localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items)); return { items }; };
+const sameProductAndSize = (item, itemData) => (
+  String(item.producto?._id || item.producto) === String(itemData.producto)
+  && String(item.talla || "") === String(itemData.talla || "")
+);
 
 const getToken = () => {
   const token = localStorage.getItem("token");
@@ -36,7 +40,7 @@ export const getCart = async () => {
 export const createCartItem = async (itemData) => {
   if (!getToken()) {
     const items = guestCart();
-    const existing = items.find((item) => item.producto._id === itemData.producto && item.printfulVariantId === itemData.printfulVariantId);
+    const existing = items.find((item) => sameProductAndSize(item, itemData));
     if (existing) existing.cantidad += itemData.cantidad;
     else items.push({ _id: crypto.randomUUID(), producto: itemData.productData, cantidad: itemData.cantidad, talla: itemData.talla, printfulVariantId: itemData.printfulVariantId, printfulProductId: itemData.printfulProductId, printfulVariantName: itemData.printfulVariantName, printfulCatalogVariantId: itemData.printfulCatalogVariantId, precioUnitario: itemData.precioUnitario });
     return saveGuestCart(items);

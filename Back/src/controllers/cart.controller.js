@@ -107,11 +107,10 @@ export const addToCart = async (req, res) => {
     }
 
     
-    const itemExistente = cart.items.find(
-      (item) =>
-        item.producto.toString() === producto &&
-        item.talla === talla &&
-        item.printfulVariantId === printfulSelection?.printfulVariantId
+    const tallaSeleccionada = printfulSelection?.talla ?? talla ?? "";
+    const itemExistente = cart.items.find((item) =>
+      item.producto.toString() === producto
+      && String(item.talla || "") === String(tallaSeleccionada)
     );
 
     if (itemExistente) {
@@ -120,7 +119,7 @@ export const addToCart = async (req, res) => {
       cart.items.push({
         producto,
         cantidad: cantidadNormalizada,
-        talla,
+        talla: tallaSeleccionada || undefined,
         ...printfulSelection,
       });
     }

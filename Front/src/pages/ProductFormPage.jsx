@@ -231,7 +231,7 @@ function ProductFormPage({}) {
           <textarea className="search-input" placeholder="Descripción del producto" id="descripcion" name="descripcion" value={form.descripcion} onChange={handleChange}/>
         </div>
 
-        <div className="form-group-3 product-catalog-fields">
+        <div className="form-group-3 product-catalog-fields product-catalog-primary">
           <div>
             <label htmlFor="categoria">Categoría:</label>
             <StyledSelect id="categoria" name="categoria" value={form.categoria} onChange={(value) => handleChange({ target:{ name:"categoria", value } })} options={[{ value:"", label:"Selecciona una categoría" }, { value:"Camiseta", label:"Camiseta" }, { value:"Print", label:"Print" }]} />
@@ -244,28 +244,14 @@ function ProductFormPage({}) {
             </div>
           )}
 
-          {form.categoria === "Camiseta" && (
-            <div>
-              <label htmlFor="printfulSyncProductId">ID Printful</label>
-              <input className="search-input" type="text" inputMode="numeric" placeholder="Sin asignar" id="printfulSyncProductId" name="printfulSyncProductId" value={form.printfulSyncProductId} onChange={handleChange}/>
-              <small>El ID es obligatorio para guardar y publicar el producto.</small>
-            </div>
-          )}
-        </div>
-
-        {form.categoria !== "Camiseta" && <div className="form-group-3 product-catalog-fields">
           <div>
             <label htmlFor="printfulSyncProductId">ID Printful*</label>
             <input className="search-input" type="text" inputMode="numeric" placeholder="Sin asignar" id="printfulSyncProductId" name="printfulSyncProductId" value={form.printfulSyncProductId} onChange={handleChange}/>
+            {form.categoria === "Camiseta" && <small>* El ID es obligatorio para guardar y publicar el producto.</small>}
           </div>
+        </div>
 
-          {form.categoria === "Print" && form.printFinish === "mate" && (
-            <div>
-              <label htmlFor="printfulFramedSyncProductId">ID enmarcado Printful**</label>
-              <input className="search-input" type="text" inputMode="numeric" placeholder="Opcional" id="printfulFramedSyncProductId" name="printfulFramedSyncProductId" value={form.printfulFramedSyncProductId} onChange={handleChange}/>
-            </div>
-          )}
-        </div>}
+        {form.categoria === "Print" && form.printFinish === "mate" && <div className="form-group-3 product-catalog-fields product-catalog-framed"><div><label htmlFor="printfulFramedSyncProductId">ID enmarcado Printful**</label><input className="search-input" type="text" inputMode="numeric" placeholder="Opcional" id="printfulFramedSyncProductId" name="printfulFramedSyncProductId" value={form.printfulFramedSyncProductId} onChange={handleChange}/></div></div>}
 
         <div className="product-catalog-notes">
           {form.categoria !== "Camiseta" && <small>* ID del producto de Printful sin marco. Es obligatorio para guardar y publicar el producto.</small>}
